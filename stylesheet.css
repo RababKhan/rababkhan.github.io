@@ -399,3 +399,59 @@ body { padding-top: var(--header-h); }
 /* Anchor targets (e.g., #publications) won’t be covered by the fixed bar */
 [id] { scroll-margin-top: var(--header-h); }
 
+
+/* === Binary scramble animation on the main name heading === */
+
+/* Held invisible for the few frames between first paint and the first binary
+   frame, so the finished name never flashes up first. visibility keeps the box,
+   so nothing shifts, and the script drops this class even if it errors. */
+.sc-arming .js-scramble{ visibility: hidden; }
+
+/* The wrapper keeps the heading on one line and anchors the offscreen
+   accessible copy. Font, size, weight, colour and alignment stay inherited
+   from .name, so the resting state is unchanged. */
+.js-scramble{
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Real text for screen readers while the digits are on screen. */
+.js-scramble .sc-sr{
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One slot per character, pinned by JS to the width of its real glyph so
+   digits swap in without moving anything. */
+.js-scramble .sc-ch{
+  display: inline-block;
+  text-align: center;
+  white-space: pre;
+}
+
+/* Undecoded digits sit back a little; currentColor keeps light and dark
+   mode correct without naming a colour. */
+.js-scramble .sc-ch--bit{ opacity: .55; }
+
+/* And fade up to full strength as each letter lands. */
+.js-scramble .sc-ch--on{
+  opacity: 1;
+  animation: sc-land 220ms ease-out both;
+}
+
+@keyframes sc-land{
+  from { opacity: .5; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .js-scramble .sc-ch--bit{ opacity: 1; }
+  .js-scramble .sc-ch--on{ animation: none; }
+}
