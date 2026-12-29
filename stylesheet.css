@@ -311,8 +311,22 @@ body.dark-mode{
 }
 
 /* Optional: make scrollbars even lighter on specific boxes */
-.news-scroll::-webkit-scrollbar-thumb{ opacity: .85; }
-.news-scroll{ scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+.news-scroll::-webkit-scrollbar{ width: 4px; }
+/* Browsers size the thumb from the content length, so shorten what is visible:
+   transparent 16px top/bottom borders trim 32px off its height. */
+.news-scroll::-webkit-scrollbar-thumb{
+  border: solid transparent;
+  border-width: 16px 0;
+  background-clip: padding-box;
+  border-radius: 2px / 18px;   /* 18px = 16px border + 2px visible rounding */
+}
+
+/* Keep the news scrollbar always visible. Chrome/Safari only use the
+   ::-webkit-scrollbar styles (which never auto-hide) when the standard
+   scrollbar properties are left at auto. */
+@supports selector(::-webkit-scrollbar){
+  .news-scroll{ scrollbar-width: auto; scrollbar-color: auto; }
+}
 
 
 
@@ -454,4 +468,22 @@ body { padding-top: var(--header-h); }
 @media (prefers-reduced-motion: reduce){
   .js-scramble .sc-ch--bit{ opacity: 1; }
   .js-scramble .sc-ch--on{ animation: none; }
+}
+
+
+/* === "Accepted" / "Ongoing" status lines === */
+.status-ok{ color: #0a7a45; }
+body.dark-mode .status-ok{ color: #0ebf69; }
+
+
+/* === Fade-up on scroll (classes are added only by js/scroll-reveal.js) === */
+.sr-hide{ opacity: 0; transform: translateY(12px); }
+.sr-show{ transition: opacity .4s ease-out, transform .4s ease-out; }
+
+@media (prefers-reduced-motion: reduce){
+  .sr-hide{ opacity: 1; transform: none; }
+  .sr-show{ transition: none; }
+}
+@media print{
+  .sr-hide{ opacity: 1; transform: none; }
 }
